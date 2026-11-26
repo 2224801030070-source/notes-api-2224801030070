@@ -6,24 +6,13 @@ const mongoose = require('mongoose');
 const authRoutes = require('./routes/auth');
 const notesRoutes = require('./routes/notes');
 
+mongoose.set('sanitizeFilter', true);
+
 const app = express();
-
-// Bảo vệ HTTP headers
+app.set('trust proxy', 1);
 app.use(helmet());
-
-// Giới hạn tần suất request chống brute-force / DoS
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-  standardHeaders: true,
-  legacyHeaders: false
-});
-app.use(limiter);
-
-// Giới hạn kích thước body JSON để tránh payload quá lớn
 app.use(express.json({ limit: '100kb' }));
 
-// Kết nối MongoDB nếu có MONGODB_URI
 if (process.env.MONGODB_URI) {
   mongoose
     .connect(process.env.MONGODB_URI)
@@ -35,8 +24,8 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
-app.use('/auth', authRoutes);
-app.use('/api/auth', authRoutes);
+app.use('/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false }), authRoutes);
+app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false }), authRoutes);
 app.use('/notes', notesRoutes);
 app.use('/api/notes', notesRoutes);
 
