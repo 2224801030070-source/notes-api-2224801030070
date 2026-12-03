@@ -57,4 +57,27 @@ router.delete('/:id', async (req, res) => {
   res.json({ deleted: true, id: note._id });
 });
 
+
+const multer = require('multer');
+const { BUCKET, supabase } = require('../storage');
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024 } });
+
+router.post('/:id/attachment', upload.single('file'), async (req, res) => {
+  if (!isValidId(req.params.id)) return res.status(404).json({ error: 'Không tìm thấy ghi chú' });
+  const note = await Note.findOne({ _id: req.params.id, ownerId: req.user.sub });
+  if (!note) return res.status(404).json({ error: 'Không tìm thấy ghi chú' });
+  if (!req.file) return res.status(400).json({ error: 'Thiếu tệp (trường file)' });
+
+  const safeName = req.file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const path = `${req.user.sub}/${note._id}/${Date.now()}-${safeName}`;
+  const { error } = await supabase().storage.from(BUCKET).upload(path, req.file.buffer, {
+    contentType: req.file.mimetype,
+  });
+  if (error) return res.status(502).json({ error: 'Tải lên thất bại: ' + error.message });
+
+  note.attachments.push({ path, name: req.file.originalname, size: req.file.size });
+  await note.save();
+  res.status(201).json({ path, name: req.file.originalname, size: req.file.size });
+});
+
 module.exports = router;
