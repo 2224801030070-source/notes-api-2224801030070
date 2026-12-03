@@ -5,9 +5,9 @@ let client;
 
 function supabase() {
   if (!client) {
-    client = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY, {
-      auth: { persistSession: false },
-    });
+    const url = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
+    const key = (process.env.SUPABASE_SERVICE_KEY || '').trim();
+    client = createClient(url, key, { auth: { persistSession: false } });
   }
   return client;
 }
