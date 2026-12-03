@@ -1,4 +1,5 @@
 const express = require('express');
+const os = require('os');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const mongoose = require('mongoose');
@@ -13,12 +14,9 @@ app.set('trust proxy', 1);
 app.use(helmet());
 app.use(express.json({ limit: '100kb' }));
 
-if (process.env.MONGODB_URI) {
-  mongoose
-    .connect(process.env.MONGODB_URI)
-    .then(() => console.log('Đã kết nối MongoDB'))
-    .catch((err) => console.error('Lỗi kết nối MongoDB:', err.message));
-}
+app.get('/', (req, res) => {
+  res.json({ message: 'Notes API', host: os.hostname() });
+});
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });

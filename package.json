@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test"
+    "test": "node --test --test-force-exit"
   },
   "repository": {
     "type": "git",
@@ -25,5 +25,8 @@
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.1"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
   }
 }
