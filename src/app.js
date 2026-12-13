@@ -6,12 +6,13 @@ const mongoose = require('mongoose');
 
 const authRoutes = require('./routes/auth');
 const notesRoutes = require('./routes/notes');
-
+const { register, metricsMiddleware } = require('./metrics');
 mongoose.set('sanitizeFilter', true);
 
 const app = express();
 app.set('trust proxy', 1);
 app.use(helmet());
+app.use(metricsMiddleware);
 app.use(express.json({ limit: '100kb' }));
 
 app.get('/', (req, res) => {
