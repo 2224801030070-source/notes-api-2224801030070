@@ -19,12 +19,12 @@ app.get('/', (req, res) => {
   res.json({ message: 'Notes API', host: os.hostname() });
 });
 
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok' });
+
 });
 
 app.use('/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false }), authRoutes);
 app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false }), authRoutes);
+app.get('/health',(req,res)=>{const dbUp=mongoose.connection.readyState===1;res.status(dbUp?200:503).json({status:dbUp?'ok':'degraded',db:dbUp?'up':'down',uptimeSec:Math.round(process.uptime()),version:process.env.VERCEL_GIT_COMMIT_SHA?.slice(0,7)||'local'});});
 app.use('/notes', notesRoutes);
 app.use('/api/notes', notesRoutes);
 
